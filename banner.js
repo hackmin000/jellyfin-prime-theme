@@ -227,15 +227,6 @@
     }
   }
 
-  // Menu flutuante ao rolar: marca o body (o visual está em theme.css, body.pv-scrolled)
-  document.addEventListener('scroll', e => {
-    const t = e.target;
-    if (t && t !== document && t.scrollWidth > t.clientWidth + 1 && t.scrollHeight <= t.clientHeight + 1) return; // fileira horizontal
-    const y = !t || t === document ? window.scrollY : t.scrollTop;
-    if (y > 40) document.body.classList.add('pv-scrolled');
-    else if (y < 10) document.body.classList.remove('pv-scrolled');
-  }, { capture: true, passive: true });
-
   // O Jellyfin troca páginas sem recarregar: reage a viewshow e, por segurança, a mudanças no DOM.
   document.addEventListener('viewshow', ensure);
   window.addEventListener('hashchange', () => setTimeout(ensure, 150));
