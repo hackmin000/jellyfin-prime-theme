@@ -120,15 +120,15 @@ body.pv-scrolled .skinHeader {
   overflow: hidden;
   background-color: var(--pv-surface);
 }
-/* Hover com zoom. Dois motivos de corte foram resolvidos:
-   1) o card ampliado ficava POR BAIXO do vizinho (faltava z-index no .card, não no .cardBox);
-   2) a fileira (rolador) corta o que passa da sua borda: damos folga em cima/embaixo e, no primeiro
-      card, o zoom cresce só para a direita. */
+/* Hover com zoom. Causa do corte (lida no código do jellyfin-web, card.scss): cada .card tem
+   "contain: layout style paint", e "paint" recorta tudo que sai da caixa do card. Só o 1º card
+   escapava porque o zoom dele cresce para a direita, onde há margem (1.2em). Sem "paint" o
+   zoom pode passar da caixa. O z-index garante que o card ampliado fique por cima do vizinho. */
+.card, .card:not(.show-animation) { contain: layout style !important; }
 .card .cardBox { transition: transform .2s ease; transform-origin: center; }
-.card:hover, .card:focus-within { position: relative; z-index: 5; }
+.card:hover, .card:focus-within { position: relative !important; z-index: 20 !important; }
 .card:hover .cardBox, .card:focus-within .cardBox { transform: scale(1.06); }
 .card:hover .cardScalable { box-shadow: 0 16px 34px rgba(0, 0, 0, .6); }
-.itemsContainer > .card:first-child .cardBox, .scrollSlider > .card:first-child .cardBox { transform-origin: left center; }
 .emby-scroller, [is="emby-scroller"] { padding-block: 16px; margin-block: -16px; }
 .cardScalable { position: relative; }
 .cardScalable::after {
@@ -274,7 +274,7 @@ body.pv-scrolled .skinHeader {
   box-shadow: 0 8px 24px rgba(0, 0, 0, .45);
   overflow: hidden;
 }
-.detailVerticalSection .listItemBody { flex: 1; min-width: 0; padding: 0 !important; }
+.detailVerticalSection .listItemBody { flex: 1; min-width: 0; padding: 0 0 0 26px !important; }   /* espaço entre miniatura e texto */
 .detailVerticalSection .listItemBodyText:first-child { margin-bottom: .3rem; font-size: 1.15rem; font-weight: 700; color: #fff; }
 .detailVerticalSection .listItemBodyText { color: var(--pv-text-dim); line-height: 1.5; white-space: normal; }
 .detailVerticalSection .listItemMediaInfo { display: flex; align-items: center; gap: .9rem; margin: 0 0 .45rem; color: var(--pv-text-dim); }
@@ -304,30 +304,26 @@ body.pv-scrolled .skinHeader {
 .detailVerticalSection .listItemBodyText, .detailVerticalSection .listItemMediaInfo { padding-right: 28px; box-sizing: border-box; }
 .listViewUserDataButtons { margin-left: auto; padding-left: 12px; }
 
-/* Play sobre a miniatura: centralizado, sem herdar o tamanho dos botões da direita */
-.detailVerticalSection .listItemImage { position: relative; }
-.detailVerticalSection .listItemImage .listItemButton,
-.detailVerticalSection .listItemImage .paper-icon-button-light {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 56px;
-  height: 56px;
-  margin: 0;
-  padding: 0;
-  transform: translate(-50%, -50%);
-  display: inline-flex;
+/* Play sobre a miniatura (classes reais: .listItemImageButton > .listItemImageButton-icon).
+   O Jellyfin centraliza pelo flex do pai; aqui só desenhamos o círculo. */
+.detailVerticalSection .listItemImageButton { background: transparent !important; margin: auto; }
+.detailVerticalSection .listItemImageButton-icon {
+  display: flex;
   align-items: center;
   justify-content: center;
+  width: 56px;
+  height: 56px;
+  padding: 0 !important;
   border-radius: 50%;
-  background: rgba(0, 5, 13, .55);
+  background: rgba(0, 5, 13, .6);
   color: #fff;
-  opacity: .9;
-  transition: opacity .15s ease, background-color .15s ease;
+  font-size: 30px !important;
+  transition: background-color .15s ease;
 }
-.detailVerticalSection .listItem:hover .listItemImage .listItemButton,
-.detailVerticalSection .listItem:hover .listItemImage .paper-icon-button-light { opacity: 1; background: var(--pv-accent); }
-.detailVerticalSection .listItemImage .material-icons { font-size: 30px; }
+.detailVerticalSection .listItem:hover .listItemImageButton-icon { background: var(--pv-accent); }
+
+/* Selo azul de "assistido" no canto da miniatura: removido (o botão de visto já mostra o estado) */
+.detailVerticalSection .listItemIndicators, .listItem .listItemIndicators { display: none !important; }
 
 .detailVerticalSection .listItemBody { flex: 1 1 260px; }
 @media (max-width: 1000px) {            /* telas médias: botões descem para a linha de baixo, título não espreme */
@@ -354,6 +350,50 @@ body.pv-scrolled .skinHeader {
 .detailPageContent .itemName, .detailPagePrimaryContainer .itemName { font-weight: 700; }
 .mediaInfoItem, .mediaInfoOfficialRating { border-radius: 4px; color: var(--pv-text-dim); }
 .mediaInfoOfficialRating { border: 1px solid var(--pv-line); padding: 0 .4em; }
+
+/* ---------- Botão "visto" (assistido): fundo azul e ícone branco ---------- */
+/* Classes reais: o botão ganha .playstatebutton-played e o ícone .playstatebutton-icon-played (vermelho no tema escuro) */
+.playstatebutton-played, .listViewUserDataButtons .playstatebutton-played {
+  background: var(--pv-accent) !important;
+  border-color: var(--pv-accent) !important;
+  color: #fff !important;
+}
+.playstatebutton-played:hover, .listViewUserDataButtons .playstatebutton-played:hover { background: #4aaeff !important; }
+.playstatebutton-icon-played, .playstatebutton-played .material-icons { color: #fff !important; }
+
+/* ---------- Topo da página: logo, título e texto na mesma coluna ---------- */
+/* Causa (confirmada reproduzindo o layout do jellyfin-web): o texto usa padding-left 32.45vw e a faixa
+   (ribbon) também, mas o pôster é um float de 25vw e a faixa é um flex (cria seu próprio contexto de
+   bloco), então ela desvia do float e o título cai 25vw mais à direita. Solução: o pôster sai do fluxo
+   (posição absoluta, mesmo lugar visual) e a faixa deixa de desviar. */
+.layout-desktop .detailImageContainer .card {
+  float: none;
+  position: absolute;
+  left: 3.3%;
+  top: -12.96em;
+  margin-bottom: 0;
+}
+.layout-desktop .detailPagePrimaryContainer { min-height: calc(37.5vw - 11em); }   /* mantém espaço para o pôster */
+.layout-desktop .detailRibbon {
+  height: auto;
+  min-height: 7.2em;
+}
+.layout-desktop .detailLogo {
+  left: 32.45vw;
+  right: auto;
+  width: min(28vw, 420px);
+  background-position: left center;
+}
+.detailRibbon .nameContainer, .detailRibbon .itemMiscInfo { align-items: flex-start; text-align: left; }
+.detailRibbon .itemName { white-space: normal; overflow: visible; text-overflow: clip; }
+
+/* ---------- Fundo da página de item: sem corte reto ---------- */
+/* O fundo azul só cobria a primeira "tela" e terminava numa linha reta sobre a imagem da série.
+   Agora a página começa azul sólido e vai ficando transparente, e a imagem aparece suavemente. */
+.itemDetailPage.page {
+  background: linear-gradient(180deg, var(--pv-bg) 0%, var(--pv-bg) 55vh, rgba(0, 5, 13, 0) 100vh) !important;
+}
+.backgroundContainer.withBackdrop { background-color: rgba(0, 5, 13, .86) !important; }
 
 /* ---------- Campos e diálogos ---------- */
 .emby-input, .emby-textarea, .emby-select, .selectLabel + select {
