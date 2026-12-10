@@ -419,7 +419,16 @@ body.pv-scrolled .skinHeader {
   background-color: transparent !important;
 }
 /* Degradê com curva suave (smoothstep, 8 paradas): evita a "linha" que aparece num degradê de 2 cores */
-.itemDetailPage.page {
+/* A página do Jellyfin tem só a altura de uma tela (o conteúdo passa por fora), então o degradê é
+   desenhado num pseudo-elemento mais alto, que termina transparente bem abaixo da borda da página. */
+.itemDetailPage.page { background-image: none !important; }
+.itemDetailPage.page::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 130vh;
+  z-index: -1;
+  pointer-events: none;
   background-image: linear-gradient(180deg,
     rgba(0, 5, 13, 1) 0%,
     rgba(0, 5, 13, 1) 45vh,
