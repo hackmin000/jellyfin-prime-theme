@@ -115,17 +115,29 @@ body.pv-scrolled .skinHeader {
 .emby-scrollbuttons button:hover { background: var(--pv-accent); transform: scale(1.08); }
 
 /* ---------- Cards ---------- */
-.card .cardBox { transition: transform .2s ease, box-shadow .2s ease; }
 .cardScalable, .cardImageContainer, .cardPadder-portrait + .cardImageContainer {
   border-radius: var(--pv-radius-card) !important;
   overflow: hidden;
   background-color: var(--pv-surface);
 }
-.card:hover .cardBox, .card:focus-within .cardBox {
-  transform: scale(1.05);
-  z-index: 3;
+/* Hover SEM zoom: o zoom era cortado pelas bordas da fileira (overflow do rolador).
+   Em vez disso, um anel branco desenhado por dentro do card e um leve realce da imagem. */
+.cardScalable { position: relative; }
+.cardScalable::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: var(--pv-radius-card);
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .92);
+  opacity: 0;
+  transition: opacity .15s ease;
+  pointer-events: none;
 }
-.card:hover .cardScalable { box-shadow: 0 0 0 2px rgba(255, 255, 255, .85), 0 12px 28px rgba(0, 0, 0, .55); }
+.card:hover .cardScalable::after,
+.card:focus-within .cardScalable::after { opacity: 1; }
+.cardImageContainer { transition: filter .15s ease; }
+.card:hover .cardImageContainer { filter: brightness(1.1); }
 .cardText { font-size: .9rem; color: var(--pv-text); }
 .cardText-first { font-weight: 500; }
 .cardOverlayContainer { background: linear-gradient(0deg, rgba(0, 5, 13, .85), rgba(0, 5, 13, .15) 55%); }
@@ -159,19 +171,135 @@ body.pv-scrolled .skinHeader {
   padding: .75em 2em;
 }
 .detailButton.btnPlay .material-icons { color: var(--pv-bg); }
-/* Ações secundárias (favoritar, marcar como visto...): círculos com contorno, como no Prime */
+.itemName, .listItemBodyText:first-child { font-weight: 700; }
+
+/* ---------- Topo da página de série / temporada / filme ---------- */
+.detailRibbon {
+  background: transparent !important;
+  border: 0 !important;
+  padding-block: 1.5rem;
+}
+.detailRibbon .itemName, .nameContainer .itemName {
+  margin: 0 0 .35rem;
+  font-size: clamp(1.9rem, 3vw, 2.7rem);
+  line-height: 1.1;
+}
+.itemMiscInfo { color: var(--pv-text-dim); gap: .6rem; }
+
+/* Linha de botões: mesma altura, espaço igual entre eles (antes ficavam colados) */
+.mainDetailButtons {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin: .6rem 0 0 !important;
+  padding: 0 !important;
+}
+.mainDetailButtons .detailButton, .detailButton { margin: 0 !important; }
+.detailButton.btnPlay {
+  height: 56px;
+  min-height: 56px;
+  min-width: 76px;
+  padding: 0 1.8em;
+  border-radius: 14px;
+  gap: .5em;
+}
+.detailButton.btnPlay .material-icons { font-size: 28px; }
+/* Ações secundárias (embaralhar, marcar como visto, favoritar, mais): círculos de 56px */
 .detailButton:not(.btnPlay) {
-  width: 48px;
-  height: 48px;
+  width: 56px;
+  height: 56px;
   min-width: 0;
   padding: 0;
-  border: 2px solid rgba(255, 255, 255, .6);
+  border: 2px solid rgba(255, 255, 255, .28);
   border-radius: 50%;
-  background: transparent;
+  background: rgba(255, 255, 255, .08);
+  transition: background-color .15s ease, border-color .15s ease;
 }
-.detailButton:not(.btnPlay):hover { background: rgba(255, 255, 255, .16); border-color: #fff; }
-.listItemImage, .listItemImage-large { border-radius: var(--pv-radius-card); }
-.itemName, .listItemBodyText:first-child { font-weight: 700; }
+.detailButton:not(.btnPlay) .material-icons, .detailButton:not(.btnPlay) .detailButton-icon { font-size: 26px; }
+.detailButton:not(.btnPlay) .detailButton-text { display: none; }
+.detailButton:not(.btnPlay):hover { background: rgba(255, 255, 255, .18); border-color: rgba(255, 255, 255, .65); }
+
+/* Pôster com cantos arredondados e sombra */
+.detailImageContainer .card, .detailImageContainer .cardBox, .detailImageContainer .cardScalable,
+.detailImageContainer .cardImageContainer, .detailImageContainer img { border-radius: 18px; }
+.detailImageContainer .cardBox, .detailImageContainer img { box-shadow: 0 24px 60px rgba(0, 0, 0, .65); }
+
+/* Sinopse e links (IMDb, TMDB) */
+.detailSectionContent { max-width: 62rem; font-size: 1.05rem; line-height: 1.65; color: #d5dbe1; }
+.itemExternalLinks a {
+  display: inline-block;
+  margin: .4rem .5rem 0 0;
+  padding: .25rem .9rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .1);
+  color: #fff;
+  font-size: .9rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color .15s ease;
+}
+.itemExternalLinks a:hover { background: rgba(255, 255, 255, .2); }
+
+/* ---------- Lista de episódios ---------- */
+.detailVerticalSection { margin-top: 2.2rem; }
+.detailVerticalSection .sectionTitle { margin-bottom: 1rem; }
+.detailVerticalSection .listItem {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin: 0 0 14px !important;
+  padding: 16px 20px !important;
+  background: var(--pv-surface);
+  border: 1px solid rgba(255, 255, 255, .06) !important;
+  border-radius: 18px;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+.detailVerticalSection .listItem:hover { background: var(--pv-surface-2); border-color: rgba(255, 255, 255, .18) !important; }
+.detailVerticalSection .listItemImage, .detailVerticalSection .listItemImage-large {
+  flex: none;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .45);
+  overflow: hidden;
+}
+.detailVerticalSection .listItemBody { flex: 1; min-width: 0; padding: 0 !important; }
+.detailVerticalSection .listItemBodyText:first-child { margin-bottom: .3rem; font-size: 1.15rem; font-weight: 700; color: #fff; }
+.detailVerticalSection .listItemBodyText { color: var(--pv-text-dim); line-height: 1.5; white-space: normal; }
+.detailVerticalSection .listItemMediaInfo { display: flex; align-items: center; gap: .9rem; margin: 0 0 .45rem; color: var(--pv-text-dim); }
+
+/* Botões de cada episódio (info, visto, favoritar, mais): maiores e com área de toque */
+.listViewUserDataButtons { display: flex; align-items: center; gap: 8px; margin-left: auto; flex: none; }
+.detailVerticalSection .listItem .paper-icon-button-light,
+.listViewUserDataButtons .paper-icon-button-light,
+.listViewUserDataButtons .emby-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  margin: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .07);
+  color: #fff;
+  transition: background-color .15s ease;
+}
+.detailVerticalSection .listItem .paper-icon-button-light:hover,
+.listViewUserDataButtons .paper-icon-button-light:hover,
+.listViewUserDataButtons .emby-button:hover { background: rgba(255, 255, 255, .2); color: #fff; }
+.detailVerticalSection .listItem .material-icons,
+.listViewUserDataButtons .material-icons { font-size: 28px; }
+
+.detailVerticalSection .listItemBody { flex: 1 1 260px; }
+@media (max-width: 1000px) {            /* telas médias: botões descem para a linha de baixo, título não espreme */
+  .detailVerticalSection .listItem { flex-wrap: wrap; }
+  .listViewUserDataButtons { width: 100%; justify-content: flex-end; }
+}
+@media (max-width: 700px) {
+  .detailVerticalSection .listItem { gap: 14px; padding: 12px !important; }
+  .detailButton:not(.btnPlay) { width: 48px; height: 48px; }
+  .detailButton.btnPlay { height: 48px; min-height: 48px; }
+}
 
 /* ---------- Página de item ---------- */
 .backdropContainer { position: fixed; }
@@ -363,6 +491,6 @@ body.pv-scrolled .skinHeader {
   .pv-arrow, .pv-age { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pv-slide, .pv-bg, .card .cardBox, .skinHeader { transition: none !important; }
+  .pv-slide, .pv-bg, .cardImageContainer, .cardScalable::after, .skinHeader { transition: none !important; }
   .pv-bg { transform: none !important; }
 }
