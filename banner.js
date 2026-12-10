@@ -35,8 +35,7 @@
     s.setAttribute('aria-hidden', 'true');
     const p = document.createElementNS(ns, 'path');
     p.setAttribute('fill', 'currentColor');
-    p.setAttribute('d', d);
-    s.appendChild(p);
+    p.setAttribute('d', d);    s.appendChild(p);
     return s;
   };
 
@@ -236,4 +235,19 @@
     debounce = setTimeout(ensure, 200);
   }).observe(document.body, { childList: true, subtree: true });
   ensure();
+    // Favicon personalizado: o Jellyfin tem um <link rel="icon"> fixo no HTML; aqui ele é trocado.
+  const FAVICON = 'https://cdn.jsdelivr.net/gh/hackmin000/jellyfin-prime-theme@76fe6155ed83fc157ebbe994c4a045831383d43f/favicon-luflix.gif';
+  function setFavicon() {
+    document.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"]').forEach(l => l.remove());
+    const l = document.createElement('link');
+    l.rel = 'icon';
+    l.type = 'image/png';
+    l.href = FAVICON;
+    document.head.appendChild(l);
+  }
+  setFavicon();
+  document.addEventListener('viewshow', () => {
+    if (!document.querySelector('link[rel~="icon"][href="' + FAVICON + '"]')) setFavicon();
+  });
+  
 })();
