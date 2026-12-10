@@ -130,6 +130,17 @@ body.pv-scrolled .skinHeader {
 .card:hover .cardBox, .card:focus-within .cardBox { transform: scale(1.06); }
 .card:hover .cardScalable { box-shadow: 0 16px 34px rgba(0, 0, 0, .6); }
 .emby-scroller, [is="emby-scroller"] { padding-block: 16px; margin-block: -16px; }
+/* Pôster da página de série/filme: sem efeito de hover. O hover mudava o "position" do pôster
+   (de absoluto para relativo) e empurrava o conteúdo para baixo. */
+.detailImageContainer .card, .detailImageContainer .card:hover, .detailImageContainer .card:focus-within {
+  position: absolute !important;
+  z-index: 3 !important;
+}
+.detailImageContainer .card:hover .cardBox, .detailImageContainer .card:focus-within .cardBox { transform: none !important; }
+.detailImageContainer .card:hover .cardScalable { box-shadow: none; }
+.detailImageContainer .card:hover .cardScalable::after, .detailImageContainer .card:focus-within .cardScalable::after { opacity: 0 !important; }
+.detailImageContainer .card:hover .cardImageContainer { filter: none; }
+
 .cardScalable { position: relative; }
 .cardScalable::after {
   content: "";
@@ -378,20 +389,47 @@ body.pv-scrolled .skinHeader {
   height: auto;
   min-height: 7.2em;
 }
+/* O logo é um <div> com background-image (não dá para usar width:auto nele). Em vez disso o logo é
+   encostado na ESQUERDA da caixa: logos estreitos ou largos começam sempre na mesma coluna do texto. */
 .layout-desktop .detailLogo {
-  left: 32.45vw;
-  right: auto;
+  left: 32.45vw !important;
+  right: auto !important;
   width: min(28vw, 420px);
-  background-position: left center;
+  background-position: left center !important;
+  background-size: contain !important;
+  background-repeat: no-repeat !important;
 }
 .detailRibbon .nameContainer, .detailRibbon .itemMiscInfo { align-items: flex-start; text-align: left; }
+/* Temporada: nome da série (link) e "Temporada N" na mesma linha de borda esquerda do texto */
+.detailRibbon .nameContainer > *, .detailRibbon .nameContainer .parentName, .detailRibbon .nameContainer .itemName,
+.detailRibbon .nameContainer .parentName a, .detailRibbon .nameContainer .button-link {
+  margin-left: 0 !important;
+  padding-left: 0 !important;
+  text-indent: 0 !important;
+}
 .detailRibbon .itemName { white-space: normal; overflow: visible; text-overflow: clip; }
 
 /* ---------- Fundo da página de item: sem corte reto ---------- */
 /* O fundo azul só cobria a primeira "tela" e terminava numa linha reta sobre a imagem da série.
    Agora a página começa azul sólido e vai ficando transparente, e a imagem aparece suavemente. */
+/* O degradê não ficava transparente porque a regra geral do topo deste arquivo pinta de azul
+   (background-color) a página E os contêineres pai (.skinBody, .mainAnimatedPages), que ficavam
+   opacos por baixo. Aqui a página de item e seus pais ficam sem cor de fundo; o azul vem só do degradê. */
+.skinBody:has(.itemDetailPage), .mainAnimatedPages:has(.itemDetailPage), .itemDetailPage.page {
+  background-color: transparent !important;
+}
+/* Degradê com curva suave (smoothstep, 8 paradas): evita a "linha" que aparece num degradê de 2 cores */
 .itemDetailPage.page {
-  background: linear-gradient(180deg, var(--pv-bg) 0%, var(--pv-bg) 55vh, rgba(0, 5, 13, 0) 100vh) !important;
+  background-image: linear-gradient(180deg,
+    rgba(0, 5, 13, 1) 0%,
+    rgba(0, 5, 13, 1) 45vh,
+    rgba(0, 5, 13, .945) 55vh,
+    rgba(0, 5, 13, .80) 65vh,
+    rgba(0, 5, 13, .61) 75vh,
+    rgba(0, 5, 13, .39) 85vh,
+    rgba(0, 5, 13, .20) 95vh,
+    rgba(0, 5, 13, .055) 105vh,
+    rgba(0, 5, 13, 0) 115vh) !important;
 }
 .backgroundContainer.withBackdrop { background-color: rgba(0, 5, 13, .86) !important; }
 
