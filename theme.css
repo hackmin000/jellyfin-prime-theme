@@ -1,0 +1,368 @@
+/*
+ * Prime Look — tema para Jellyfin (web client) inspirado no Prime Video.
+ * Instalação: Dashboard → Geral → CSS personalizado:
+ *   @import url("https://cdn.jsdelivr.net/gh/SEU_USUARIO/jellyfin-prime-theme@main/theme.css");
+ *
+ * Valores medidos em primevideo.com (dez/2026): fundo #00050d, destaque #1a98ff,
+ * raio 8px, menu 60px, links 14px/500, botão claro 18px/500 com texto #00050d.
+ * Valores marcados (estimado) não foram medidos.
+ * Seletores dependem do HTML do jellyfin-web: revise após atualizações maiores.
+ */
+
+:root {
+  --pv-bg: #00050d;
+  --pv-surface: #0f171e;            /* (estimado) painéis, menu lateral, diálogos */
+  --pv-surface-2: #1a242f;          /* (estimado) campos, hover */
+  --pv-accent: #1a98ff;
+  --pv-text: #ffffff;
+  --pv-text-dim: #aab4be;           /* (estimado) texto secundário */
+  --pv-line: rgba(255, 255, 255, .14);
+  --pv-radius: 8px;
+  --pv-radius-card: 12px;           /* medido nos prints do Prime logado (~12px) */
+  --pv-header-h: 60px;
+  --pv-hero-pull: 60px;             /* quanto o banner sobe sob o menu: ajuste se sobrar/faltar espaço */
+  --pv-font: "Amazon Ember", Arial, sans-serif; /* Amazon Ember é proprietária: cai em Arial como no próprio site */
+}
+
+/* ---------- Base ---------- */
+html, body, .skinBody, .backgroundContainer, .mainAnimatedPages, .page {
+  background-color: var(--pv-bg) !important;
+  color: var(--pv-text);
+  font-family: var(--pv-font);
+}
+body { -webkit-font-smoothing: antialiased; }
+h1, h2, h3, h4, .sectionTitle, .listItemBodyText, .cardText, .emby-button, .emby-tab-button {
+  font-family: var(--pv-font);
+}
+.secondaryText, .listItemBodyText-secondary, .cardText-secondary, .fieldDescription {
+  color: var(--pv-text-dim) !important;
+}
+a, .button-link { color: var(--pv-accent); }
+:focus-visible { outline: 2px solid var(--pv-accent); outline-offset: 2px; }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .22); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, .38); }
+
+/* ---------- Cabeçalho e abas ---------- */
+/* Menu transparente com degradê no topo (como no Prime). Ao rolar, vira uma barra flutuante
+   com cantos arredondados: a classe body.pv-scrolled é posta pelo banner.js. */
+.skinHeader, .skinHeader.semiTransparent, .skinHeader-withBackground {
+  background: linear-gradient(180deg, rgba(0, 5, 13, .85) 0%, rgba(0, 5, 13, 0) 100%) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: var(--pv-text);
+  transition: left .25s ease, right .25s ease, background-color .25s ease, border-radius .25s ease;
+}
+body.pv-scrolled .skinHeader {
+  left: 50px;
+  right: 50px;
+  width: auto;
+  background: rgba(15, 23, 30, .88) !important;
+  backdrop-filter: blur(18px);
+  border-radius: 0 0 16px 16px;
+  border: 1px solid rgba(255, 255, 255, .08) !important;
+  border-top: 0 !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .45) !important;
+}
+.layout-mobile body.pv-scrolled .skinHeader, body.layout-mobile.pv-scrolled .skinHeader { left: 0; right: 0; border-radius: 0; }
+.headerTabs { background: transparent !important; }
+.headerTabs .emby-tab-button,
+.skinHeader .headerButton {
+  color: var(--pv-text);
+  font-size: 16px;                 /* prints do Prime logado em 1920px: ~16px / peso 600 */
+  font-weight: 600;
+  border-radius: var(--pv-radius);
+  text-transform: none;
+  letter-spacing: 0;
+  transition: background-color .15s ease;
+}
+.headerTabs .emby-tab-button { padding: 0 14px; height: 42px; margin: 0 2px; border-bottom: 0 !important; }
+.headerTabs .emby-tab-button:hover,
+.skinHeader .headerButton:hover { background: rgba(255, 255, 255, .1); }
+.headerTabs .emby-tab-button-active { background: rgba(255, 255, 255, .2); color: #fff; }
+.headerTabs .emby-tab-button-active::after,
+.emby-tab-slider { display: none !important; }
+.skinHeader .headerUserButtonRound { border: 2px solid var(--pv-line); }
+
+/* ---------- Menu lateral ---------- */
+.mainDrawer, .mainDrawer-scrollContainer { background: var(--pv-surface) !important; color: var(--pv-text); }
+.navMenuOption {
+  border-radius: var(--pv-radius);
+  margin: 2px 8px;
+  color: var(--pv-text);
+  font-weight: 500;
+}
+.navMenuOption:hover { background: rgba(255, 255, 255, .08); }
+.navMenuOption-selected { background: rgba(26, 152, 255, .2) !important; color: #fff; }
+.navMenuOption-selected .navMenuOptionIcon { color: var(--pv-accent); }
+
+/* ---------- Seções e fileiras ---------- */
+.sectionTitle, .sectionTitle-cards {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--pv-text);
+}
+.verticalSection { margin-bottom: 1.6rem; }
+.emby-scrollbuttons button, .emby-scrollbuttons .paper-icon-button-light {
+  background: rgba(0, 5, 13, .72);
+  color: #fff;
+  border-radius: 50%;
+  backdrop-filter: blur(6px);
+  transition: background-color .15s ease, transform .15s ease;
+}
+.emby-scrollbuttons button:hover { background: var(--pv-accent); transform: scale(1.08); }
+
+/* ---------- Cards ---------- */
+.card .cardBox { transition: transform .2s ease, box-shadow .2s ease; }
+.cardScalable, .cardImageContainer, .cardPadder-portrait + .cardImageContainer {
+  border-radius: var(--pv-radius-card) !important;
+  overflow: hidden;
+  background-color: var(--pv-surface);
+}
+.card:hover .cardBox, .card:focus-within .cardBox {
+  transform: scale(1.05);
+  z-index: 3;
+}
+.card:hover .cardScalable { box-shadow: 0 0 0 2px rgba(255, 255, 255, .85), 0 12px 28px rgba(0, 0, 0, .55); }
+.cardText { font-size: .9rem; color: var(--pv-text); }
+.cardText-first { font-weight: 500; }
+.cardOverlayContainer { background: linear-gradient(0deg, rgba(0, 5, 13, .85), rgba(0, 5, 13, .15) 55%); }
+.cardOverlayFab-primary { background: var(--pv-accent) !important; color: #fff !important; }
+/* No Prime a barra de "continuar assistindo" é branca sobre cinza, não azul */
+.itemProgressBar { background: rgba(255, 255, 255, .3); border-radius: 4px; }
+.itemProgressBarForeground { background: #fff !important; border-radius: 4px; }
+.countIndicator, .playedIndicator { background: var(--pv-accent) !important; color: #fff !important; border-radius: 6px; }
+
+/* ---------- Botões ---------- */
+.emby-button.raised, .button-submit, .button-accent {
+  background: var(--pv-accent) !important;
+  color: #fff !important;
+  border-radius: var(--pv-radius);
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  box-shadow: none;
+}
+.emby-button.raised:hover, .button-submit:hover { filter: brightness(1.1); }
+.emby-button.button-cancel, .button-flat { border-radius: var(--pv-radius); text-transform: none; }
+
+/* Botão principal "Assistir": claro, texto escuro (como o CTA do Prime) */
+.detailButton.btnPlay, .mainDetailButtons .btnPlay, .btnPlay.detailButton {
+  background: #fff !important;
+  color: var(--pv-bg) !important;
+  border-radius: var(--pv-radius);
+  font-size: 1.15rem;
+  font-weight: 500;
+  min-height: 56px;
+  padding: .75em 2em;
+}
+.detailButton.btnPlay .material-icons { color: var(--pv-bg); }
+/* Ações secundárias (favoritar, marcar como visto...): círculos com contorno, como no Prime */
+.detailButton:not(.btnPlay) {
+  width: 48px;
+  height: 48px;
+  min-width: 0;
+  padding: 0;
+  border: 2px solid rgba(255, 255, 255, .6);
+  border-radius: 50%;
+  background: transparent;
+}
+.detailButton:not(.btnPlay):hover { background: rgba(255, 255, 255, .16); border-color: #fff; }
+.listItemImage, .listItemImage-large { border-radius: var(--pv-radius-card); }
+.itemName, .listItemBodyText:first-child { font-weight: 700; }
+
+/* ---------- Página de item ---------- */
+.backdropContainer { position: fixed; }
+.backdropContainer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, var(--pv-bg) 0%, rgba(0, 5, 13, .82) 32%, rgba(0, 5, 13, .1) 72%),
+    linear-gradient(0deg, var(--pv-bg) 0%, rgba(0, 5, 13, 0) 45%);
+  pointer-events: none;
+}
+.detailPageContent .itemName, .detailPagePrimaryContainer .itemName { font-weight: 700; }
+.mediaInfoItem, .mediaInfoOfficialRating { border-radius: 4px; color: var(--pv-text-dim); }
+.mediaInfoOfficialRating { border: 1px solid var(--pv-line); padding: 0 .4em; }
+
+/* ---------- Campos e diálogos ---------- */
+.emby-input, .emby-textarea, .emby-select, .selectLabel + select {
+  background: var(--pv-surface-2) !important;
+  color: var(--pv-text);
+  border: 1px solid var(--pv-line) !important;
+  border-radius: var(--pv-radius);
+}
+.emby-input:focus, .emby-textarea:focus, .emby-select:focus { border-color: var(--pv-accent) !important; }
+.dialog, .formDialogContent, .actionSheetContent {
+  background: var(--pv-surface) !important;
+  color: var(--pv-text);
+  border-radius: 14px;
+}
+.actionSheetMenuItem:hover, .listItem-border:hover { background: rgba(255, 255, 255, .08); }
+.emby-checkbox:checked + span + .checkboxOutline { background: var(--pv-accent); border-color: var(--pv-accent); }
+.paper-icon-button-light:hover { color: var(--pv-accent); }
+
+/* ---------- Player (melhor esforço: confirmar na sua versão) ---------- */
+.videoOsdBottom, .osdHeader {
+  background: linear-gradient(0deg, rgba(0, 5, 13, .92), rgba(0, 5, 13, 0)) !important;
+}
+.mdl-slider-background-lower, .emby-slider-background-lower { background: var(--pv-accent) !important; }
+.sliderBubble { background: var(--pv-surface); border-radius: 6px; }
+
+/* ---------- Banner de sugestões (usa banner.js) ---------- */
+.pv-hero {
+  position: relative;
+  height: clamp(420px, 67vh, 760px);
+  margin: calc(var(--pv-hero-pull) * -1) 0 1.4rem;   /* sobe sob o menu transparente; ajuste --pv-hero-pull */
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--pv-surface);
+}
+.pv-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .6s ease, visibility 0s linear .6s;
+}
+.pv-slide.is-active { opacity: 1; visibility: visible; transition: opacity .6s ease; }
+.pv-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center 20%;
+  transform: scale(1.04);
+  transition: transform 8s ease-out;
+}
+.pv-slide.is-active .pv-bg { transform: scale(1); }
+.pv-hero::before {          /* topo (menu), lado esquerdo (texto) e base (fundo da página) */
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(180deg, rgba(0, 5, 13, .75) 0%, rgba(0, 5, 13, 0) 22%),
+    linear-gradient(90deg, rgba(0, 5, 13, .72) 0%, rgba(0, 5, 13, .28) 38%, rgba(0, 5, 13, 0) 64%),
+    linear-gradient(0deg, var(--pv-bg) 0%, rgba(0, 5, 13, 0) 34%);
+  pointer-events: none;
+}
+.pv-content {
+  position: absolute;
+  z-index: 2;
+  left: 3.75%;
+  bottom: 12%;
+  width: min(720px, 90%);
+  display: flex;
+  flex-direction: column;
+  gap: .9rem;
+}
+.pv-logo { max-width: 520px; max-height: 170px; object-fit: contain; object-position: left bottom; filter: drop-shadow(0 2px 12px rgba(0, 0, 0, .6)); }
+.pv-title { margin: 0; font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 700; line-height: 1.05; text-shadow: 0 2px 14px rgba(0, 0, 0, .65); }
+.pv-meta { display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; color: #fff; font-size: 1rem; font-weight: 500; }
+.pv-meta .pv-star { color: #3ddc97; font-weight: 700; }   /* verde do selo de ranking do Prime (estimado) */
+.pv-meta .pv-dim { color: var(--pv-text-dim); }
+.pv-overview {
+  margin: 0;
+  max-width: 700px;
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, .7);
+}
+.pv-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: .3rem; }
+.pv-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  height: 62px;
+  padding: 0 2rem 0 1.6rem;
+  border-radius: var(--pv-radius);
+  font: 500 1.25rem/1 var(--pv-font);
+  text-decoration: none;
+  cursor: pointer;
+  border: 0;
+  transition: background-color .15s ease, transform .15s ease;
+}
+.pv-btn:hover { transform: translateY(-1px); }
+.pv-btn-primary { background: #fff; color: var(--pv-bg); }
+.pv-btn-primary:hover { background: #e6e9ec; }
+.pv-btn svg, .pv-icon-btn svg { width: 28px; height: 28px; flex: none; }
+.pv-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 62px;
+  height: 62px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .2);
+  color: #fff;
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+  transition: background-color .15s ease, transform .15s ease;
+}
+.pv-icon-btn:hover { background: rgba(255, 255, 255, .34); transform: scale(1.05); }
+.pv-icon-btn svg { width: 32px; height: 32px; }
+.pv-icon-btn.is-on { background: #fff; color: var(--pv-bg); }
+.pv-lib { display: flex; align-items: center; gap: 8px; font-size: 1rem; font-weight: 500; color: #fff; }
+.pv-lib svg { width: 18px; height: 18px; color: var(--pv-accent); }
+.pv-age {
+  position: absolute;
+  z-index: 2;
+  right: 3.75%;
+  bottom: 11%;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, .55);
+  border: 1px solid rgba(255, 255, 255, .28);
+  font-size: .9rem;
+  font-weight: 700;
+}
+.pv-arrow {
+  position: absolute;
+  z-index: 3;
+  top: 45%;
+  width: 44px;
+  height: 44px;
+  margin-top: -22px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 5, 13, .6);
+  color: #fff;
+  font-size: 1.4rem;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity .2s ease, background-color .15s ease;
+}
+.pv-hero:hover .pv-arrow, .pv-arrow:focus-visible { opacity: 1; }
+.pv-arrow:hover { background: var(--pv-accent); }
+.pv-prev { left: 1%; }
+.pv-next { right: 1%; }
+.pv-dots { position: absolute; z-index: 3; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; }
+.pv-dot { width: 6px; height: 6px; padding: 0; border: 0; border-radius: 3px; background: rgba(255, 255, 255, .4); cursor: pointer; transition: width .2s ease, background-color .2s ease; }
+.pv-dot.is-active { width: 20px; background: #fff; }
+.pv-dot:hover { background: rgba(255, 255, 255, .75); }
+
+.layout-tv .pv-hero { display: none; }
+@media (max-width: 700px) {
+  .pv-hero { height: 440px; }
+  .pv-content { bottom: 14%; }
+  .pv-overview { font-size: 1rem; }
+  .pv-btn, .pv-icon-btn { height: 52px; }
+  .pv-icon-btn { width: 52px; }
+  .pv-arrow, .pv-age { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pv-slide, .pv-bg, .card .cardBox, .skinHeader { transition: none !important; }
+  .pv-bg { transform: none !important; }
+}
