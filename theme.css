@@ -21,7 +21,7 @@
   --pv-radius-card: 12px;           /* medido nos prints do Prime logado (~12px) */
   --pv-header-h: 60px;
   --pv-hero-pull: 60px;             /* quanto o banner sobe sob o menu: ajuste se sobrar/faltar espaço */
-  --pv-font: "Amazon Ember", Arial, sans-serif; /* Amazon Ember é proprietária: cai em Arial como no próprio site */
+  --pv-font: "Open Sans", Arial, sans-serif; /* Amazon Ember é proprietária: cai em Arial como no próprio site */
 }
 
 /* ---------- Base ---------- */
