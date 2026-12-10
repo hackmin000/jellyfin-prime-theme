@@ -120,8 +120,16 @@ body.pv-scrolled .skinHeader {
   overflow: hidden;
   background-color: var(--pv-surface);
 }
-/* Hover SEM zoom: o zoom era cortado pelas bordas da fileira (overflow do rolador).
-   Em vez disso, um anel branco desenhado por dentro do card e um leve realce da imagem. */
+/* Hover com zoom. Dois motivos de corte foram resolvidos:
+   1) o card ampliado ficava POR BAIXO do vizinho (faltava z-index no .card, não no .cardBox);
+   2) a fileira (rolador) corta o que passa da sua borda: damos folga em cima/embaixo e, no primeiro
+      card, o zoom cresce só para a direita. */
+.card .cardBox { transition: transform .2s ease; transform-origin: center; }
+.card:hover, .card:focus-within { position: relative; z-index: 5; }
+.card:hover .cardBox, .card:focus-within .cardBox { transform: scale(1.06); }
+.card:hover .cardScalable { box-shadow: 0 16px 34px rgba(0, 0, 0, .6); }
+.itemsContainer > .card:first-child .cardBox, .scrollSlider > .card:first-child .cardBox { transform-origin: left center; }
+.emby-scroller, [is="emby-scroller"] { padding-block: 16px; margin-block: -16px; }
 .cardScalable { position: relative; }
 .cardScalable::after {
   content: "";
@@ -174,11 +182,14 @@ body.pv-scrolled .skinHeader {
 .itemName, .listItemBodyText:first-child { font-weight: 700; }
 
 /* ---------- Topo da página de série / temporada / filme ---------- */
-.detailRibbon {
+/* Sem faixas de cor própria do Jellyfin: tudo usa o mesmo fundo da página (evita a faixa cinza) */
+.detailPageContent, .detailPagePrimaryContainer, .detailPageSecondaryContainer,
+.detailPageWrapperContainer, .detailRibbon {
   background: transparent !important;
   border: 0 !important;
-  padding-block: 1.5rem;
 }
+.detailRibbon { padding-block: 1.5rem; column-gap: 2rem; }
+.detailRibbon .nameContainer, .nameContainer { min-width: 0; padding-right: 2rem; }   /* folga entre título e botões */
 .detailRibbon .itemName, .nameContainer .itemName {
   margin: 0 0 .35rem;
   font-size: clamp(1.9rem, 3vw, 2.7rem);
@@ -227,6 +238,7 @@ body.pv-scrolled .skinHeader {
 
 /* Sinopse e links (IMDb, TMDB) */
 .detailSectionContent { max-width: 62rem; font-size: 1.05rem; line-height: 1.65; color: #d5dbe1; }
+.itemExternalLinks { font-size: 0; }               /* esconde as vírgulas entre os links */
 .itemExternalLinks a {
   display: inline-block;
   margin: .4rem .5rem 0 0;
@@ -269,7 +281,7 @@ body.pv-scrolled .skinHeader {
 
 /* Botões de cada episódio (info, visto, favoritar, mais): maiores e com área de toque */
 .listViewUserDataButtons { display: flex; align-items: center; gap: 8px; margin-left: auto; flex: none; }
-.detailVerticalSection .listItem .paper-icon-button-light,
+/* Só os botões da direita (NÃO o play que fica sobre a miniatura) */
 .listViewUserDataButtons .paper-icon-button-light,
 .listViewUserDataButtons .emby-button {
   display: inline-flex;
@@ -284,11 +296,38 @@ body.pv-scrolled .skinHeader {
   color: #fff;
   transition: background-color .15s ease;
 }
-.detailVerticalSection .listItem .paper-icon-button-light:hover,
 .listViewUserDataButtons .paper-icon-button-light:hover,
 .listViewUserDataButtons .emby-button:hover { background: rgba(255, 255, 255, .2); color: #fff; }
-.detailVerticalSection .listItem .material-icons,
 .listViewUserDataButtons .material-icons { font-size: 28px; }
+
+/* Espaço entre o texto do episódio e os botões (vale mesmo se os botões estiverem dentro do corpo) */
+.detailVerticalSection .listItemBodyText, .detailVerticalSection .listItemMediaInfo { padding-right: 28px; box-sizing: border-box; }
+.listViewUserDataButtons { margin-left: auto; padding-left: 12px; }
+
+/* Play sobre a miniatura: centralizado, sem herdar o tamanho dos botões da direita */
+.detailVerticalSection .listItemImage { position: relative; }
+.detailVerticalSection .listItemImage .listItemButton,
+.detailVerticalSection .listItemImage .paper-icon-button-light {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 56px;
+  height: 56px;
+  margin: 0;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(0, 5, 13, .55);
+  color: #fff;
+  opacity: .9;
+  transition: opacity .15s ease, background-color .15s ease;
+}
+.detailVerticalSection .listItem:hover .listItemImage .listItemButton,
+.detailVerticalSection .listItem:hover .listItemImage .paper-icon-button-light { opacity: 1; background: var(--pv-accent); }
+.detailVerticalSection .listItemImage .material-icons { font-size: 30px; }
 
 .detailVerticalSection .listItemBody { flex: 1 1 260px; }
 @media (max-width: 1000px) {            /* telas médias: botões descem para a linha de baixo, título não espreme */
