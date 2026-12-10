@@ -1,0 +1,17 @@
+[
+  {
+    "id": "prime-look-banner",
+    "name": "Prime Look Banner",
+    "author": "SEU_USUARIO",
+    "description": "Banner de sugestões e menu flutuante",
+    "version": "1.0.0",
+    "jellyfin": ">=10.10.0",
+    "files": [
+      {
+        "type": "js",
+        "version": "1.0.0",
+        "url": "https://cdn.jsdelivr.net/gh/SEU_USUARIO/jellyfin-prime-theme@main/banner.js"
+      }
+    ]
+  }
+]
